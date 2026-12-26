@@ -33,21 +33,23 @@ def EEA(x1: int, x2: int) -> int:
         old_s, s = s, old_s - q * s
 
     if old_r != 1:
-        raise ValueError(f"Doesnt exist: gcd({a}, {m}) = {old_r}")
+        raise ValueError(f"Doesnt exist: gcd({x1}, {x2}) = {old_r}")
 
     return old_s % x2
 
 def list_EEA (mods: list[int], N: list[int]) -> list[int]:
-    res = [EEA(n_part, mod) for mod, n_part in zip(mods, Ns)]
+    return  [EEA(n_part, mod) for mod, n_part in zip(mods, N)]
 
 
-def KTO (cypher: list[int], N: list[int], N1: list[int], mods: list[int]) -> int:
+def KTO (cypher: list[int], mods: list[int]) -> int:
     BigN = find_N(mods)
+    Nlist = find_list_N(mods, BigN)
+    reverseN = list_EEA(mods, Nlist)
     
-    res = 1
-    for x, y, z in cypher, N, N1:
-        res *= x*y*z
-        res % BigN
+    res = 0
+    for x, y, z in zip(cypher, Nlist, reverseN):
+        res = (res + x*y*z) % BigN
+    return res
 
     
 
