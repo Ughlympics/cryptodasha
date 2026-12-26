@@ -70,14 +70,28 @@ for M in range(20):
 #     checking = []
 
 df = pd.DataFrame(P_M_C_conditional.T, index = [f'C_{i}' for i in range(20)], columns = [f'M_{i}' for i in range(20)])
-# print('Таблиця ймовірностей P(M|C)')
-# print(df.round(2).to_string())
+print('Таблиця ймовірностей P(M|C)')
+print(df.round(2).to_string())
 
 ####4 
 '''Deterministic'''
 max_P_for_C = df.max(axis=1)
 possible_M_for_C = df.idxmax(axis=1)
 res = pd.DataFrame({'Шифротекст': df.index, 'Найбільш ймовірний відкритий текст': possible_M_for_C.values, 'Ймовірність': max_P_for_C.values})
-print('Знайдена детерміністична вирішуюча функція у вигляді таблиці')
+# print('Знайдена оптимальна детерміністична вирішуюча функція у вигляді таблиці')
+# print()
+# print(res.to_string(index=False, justify='center'))
+
+'''Stochastic'''
+res_2 = pd.DataFrame(0.00, index = df.index, columns = df.columns)
+for i in range(20):
+    C_row = df.loc[f'C_{i}']
+    mx_row = C_row.max()
+    possible_mx_row = C_row[np.isclose(C_row, mx_row)]
+    amount_of_max_in_row = len(possible_mx_row)
+    indexes = possible_mx_row.index
+    probability = 1 / amount_of_max_in_row
+    res_2.loc[f'C_{i}', indexes] = probability
+print('Знайдена оптимальна стохастична вирішуюча функція у вигляді таблиці')
 print()
-print(res.to_string(index=False, justify='center'))
+print(res_2.round(2).to_string())   
