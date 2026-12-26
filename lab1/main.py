@@ -39,8 +39,8 @@ for C in range(20):
     m_k_C = []
 # print(P_C)
 P_C = np.array(P_C)
-# print(P_C)
-# print(P_C.sum())
+#print(P_C)
+#print(P_C.sum())
 
 '''P(M, C)'''
 P_M_C = np.zeros((20, 20))
@@ -72,3 +72,12 @@ for M in range(20):
 df = pd.DataFrame(P_M_C_conditional.T, index = [f'C_{i}' for i in range(20)], columns = [f'M_{i}' for i in range(20)])
 # print('Таблиця ймовірностей P(M|C)')
 # print(df.round(2).to_string())
+
+####4 
+'''Deterministic'''
+max_P_for_C = df.max(axis=1)
+possible_M_for_C = df.idxmax(axis=1)
+res = pd.DataFrame({'Шифротекст': df.index, 'Найбільш ймовірний відкритий текст': possible_M_for_C.values, 'Ймовірність': max_P_for_C.values})
+print('Знайдена детерміністична вирішуюча функція у вигляді таблиці')
+print()
+print(res.to_string(index=False, justify='center'))
