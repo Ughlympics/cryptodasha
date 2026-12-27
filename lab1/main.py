@@ -78,9 +78,9 @@ print(df.round(2).to_string())
 max_P_for_C = df.max(axis=1)
 possible_M_for_C = df.idxmax(axis=1)
 res = pd.DataFrame({'Шифротекст': df.index, 'Найбільш ймовірний відкритий текст': possible_M_for_C.values, 'Ймовірність': max_P_for_C.values})
-# print('Знайдена оптимальна детерміністична вирішуюча функція у вигляді таблиці')
-# print()
-# print(res.to_string(index=False, justify='center'))
+print('Знайдена оптимальна детерміністична вирішуюча функція у вигляді таблиці')
+print()
+print(res.to_string(index=False, justify='center'))
 
 '''Stochastic'''
 res_2 = pd.DataFrame(0.00, index = df.index, columns = df.columns)
@@ -92,6 +92,17 @@ for i in range(20):
     indexes = possible_mx_row.index
     probability = 1 / amount_of_max_in_row
     res_2.loc[f'C_{i}', indexes] = probability
-print('Знайдена оптимальна стохастична вирішуюча функція у вигляді таблиці')
-print()
-print(res_2.round(2).to_string())   
+# print('Знайдена оптимальна стохастична вирішуюча функція у вигляді таблиці')
+# print()
+# print(res_2.round(2).to_string())   
+
+###### part 4
+best_p_cond = max_P_for_C.to_numpy()          # P(delta_0(C) | C)
+aver_det = float(np.sum(P_C * (1.0 - best_p_cond)))
+print(f"\nСередні втрати детерміністична: {aver_det:.6f}")
+
+
+expected_hit_per_c = (df.to_numpy() * res_2.to_numpy()).sum(axis=1)
+aver_stoch = float(np.sum(P_C * (1.0 - expected_hit_per_c)))
+print(f"\nСередні втрати стохастична: {aver_stoch:.6f}")
+
