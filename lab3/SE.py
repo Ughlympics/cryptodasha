@@ -1,4 +1,5 @@
 import math
+import time
 
 #easy rsa with small exponent e=3
 # C1 = 0x2a5c41d2a1616d597c92d1a391dd47e91d7a41d3258a8acfc45d649b777843bf
@@ -18,7 +19,7 @@ N3 = 0xBD430F9E12CCDEAAB4FE8C04BB668971F1EB45DE825A29485A825E34771D6CB63FC5C0010
 C4 = 0x8bed05b0b3e00893f9258c0a6956f94ddfb9665c932a94cce8edee3ff912abc0c328e216b4bc1cbd2549e03dacb49f9dbe76cdf950cfe784755e58c7988873ed6bf380f7246c96f6172d6a3506577db25f951d5c164aa8c2e9daf9c0443a22893cc69695b0405ed78b8fa97129295be4c2ebf5d8740d8273f796ea263ca840ed
 N4 = 0xE1606D0FC2AE26C9D22E397C8F23EC29D4D859CCBFCA43CCF485A0CEE03AAF465976791805ECB3DB47ABB9125A4A69FEE22E981839B4369750FD1238A8EB92D43655C8A18291B98017053B152A068BF0B0C26FE4B8ACFA4B7FA306DE50666B2B71D1291ACA92024D9E8D172A30DD2B7FD5BCE57F08FD2B0E6F25099CAE0A6825
 C5 = 0x2256694e94b5340fa139bb3f1943c381d36ff75b0edcd48555521c8dc7367135246c63deed67d05b5770e2227b64ddf67dc34029787d6acc60428ebde5a472906ffafe0624b452b8f13eac0ee3bf0dea530ef838d56c0421fe3cc844852822c59607340c4227fabebea6b15be89df10c8c03c24c34dd541b00d35a1087bc3241
-N5 = 0x9E4BDF8EB66ADDBCABEAC1EB4B138BAC068B9E0FFF81316EC28A53F793B601C47D0DE6166F1908B2DEC74629
+N5 = 0x9E4BDF8EB66ADDBCABEAC1EB4B138BAC068B9E0FFF81316EC28A53F793B601C47D0DE6166F1908B2DEC74629C39BA9D6CEB3AB2151C664545B2C5CAF5A34EBBADC6BAA4C873E4281DEF9067E8276EF97832C6A884383F8BE925D9502030DEC8570470EA2638B5ADF19880F1ECF264B81831A8F4D54F1D2FC8B1E829E46C45E75
 
 ciphers = [C1, C2, C3, C4, C5]
 mods = [N1, N2, N3, N4, N5]
@@ -65,6 +66,51 @@ def KTO (cypher: list[int], mods: list[int]) -> tuple[int, int]:
     for x, y, z in zip(cypher, Nlist, reverseN):
         res = (res + x*y*z) % BigN
     return res, BigN
+
+def iroot_newton(C: int, e: int) -> tuple[int, bool]:
+    if e < 1:
+        raise ValueError("e має бути >= 1")
+    if C < 0:
+        raise ValueError("C має бути невід'ємним")
+    if C in (0, 1) or e == 1:
+        return C, True
+
+    x = 1 << ((C.bit_length() + e - 1) // e)
+    while True:
+        x_next = ((e - 1) * x + C // pow(x, e - 1)) // e
+        if x_next >= x:
+            break
+        x = x_next
+
+    while (x + 1) ** e <= C:
+        x += 1
+    while x ** e > C:
+        x -= 1
+
+    
+    #print(f"Знайдене повідомлення m: {x:#x}")
+    return x, (x ** e == C)
+
+def attack(ciphers: list[int], mods: list[int], e: int) -> None:
+    if len(ciphers) != len(mods) or len(mods) < e:
+        raise ValueError("Потрібно щонайменше e пар (cipher, mod)")
+
+
+    t0 = time.perf_counter()
+    C_crt, BigN = KTO(ciphers, mods)
+    m, exact = iroot_newton(C_crt, e)
+
+    #print(f"BigN bits: {BigN.bit_length()}")
+    elapsed = time.perf_counter() - t0
+    print(f"Знайдене повідомлення m: {m:#x}")
+    print(f"Час атаки: {elapsed * 1000:.3f} мс")
+
+   # matches = all(pow(m, e, n_i) == c_i for c_i, n_i in zip(ciphers, mods))
+    #print(f"Matches all (C_i == m^e mod N_i): {matches}")
+
+
+if __name__ == "__main__":
+    attack(ciphers, mods, E)
 
 
 
